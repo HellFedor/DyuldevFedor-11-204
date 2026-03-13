@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 failures.txt
+.DS_Store
