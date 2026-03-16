@@ -19,6 +19,7 @@
  - Токенизация и лемматизация: `python tokenize_lemmatize.py`
  - Построение инвертированного индекса: `python build_index.py`
  - Булев поиск: `python boolean_search.py \"(Клеопатра AND Цезарь) OR (Антоний AND Цицерон) OR Помпей\"`
+ - Расчёт TF‑IDF: `python compute_tfidf.py`
 
 ## Выходные файлы
 - `data/` — HTML‑страницы.
@@ -27,3 +28,5 @@
  - `tokens.txt` — список уникальных токенов.
  - `lemmas.txt` — леммы и соответствующие токены.
  - `inverted_index.txt` — инвертированный индекс.
+ - `tfidf_terms/` — TF‑IDF по терминам.
+ - `tfidf_lemmas/` — TF‑IDF по леммам.
