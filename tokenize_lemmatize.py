@@ -5,8 +5,7 @@ import glob
 import os
 import re
 import inspect
-from collections import namedtuple
-from collections import defaultdict
+from collections import defaultdict, namedtuple
 from typing import Dict, Iterable, List, Set
 
 from bs4 import BeautifulSoup
@@ -27,6 +26,8 @@ import pymorphy2
 DATA_DIR = "data"
 TOKENS_FILE = "tokens.txt"
 LEMMAS_FILE = "lemmas.txt"
+TOKENS_DIR = "tokens_by_doc"
+LEMMAS_DIR = "lemmas_by_doc"
 
 # Basic Russian prepositions/conjunctions/particles to exclude
 STOPWORDS = {
@@ -52,7 +53,7 @@ morph = pymorphy2.MorphAnalyzer()
 
 def iter_html_files() -> Iterable[str]:
     pattern = os.path.join(DATA_DIR, "*.html")
-    return glob.glob(pattern)
+    return sorted(glob.glob(pattern))
 
 
 def extract_text(html: str) -> str:
@@ -81,37 +82,58 @@ def tokenize(text: str) -> List[str]:
     return [t for t in raw_tokens if is_valid_token(t)]
 
 
+def write_tokens(path: str, tokens: Set[str]) -> None:
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(sorted(tokens)))
+        handle.write("\n")
+
+
+def write_lemmas(path: str, lemma_map: Dict[str, Set[str]]) -> None:
+    with open(path, "w", encoding="utf-8") as handle:
+        for lemma in sorted(lemma_map):
+            tokens = " ".join(sorted(lemma_map[lemma]))
+            handle.write(f"{lemma} {tokens}\n")
+
+
 def main() -> int:
     files = list(iter_html_files())
     if not files:
         print("No HTML files found in data/.")
         return 1
 
+    os.makedirs(TOKENS_DIR, exist_ok=True)
+    os.makedirs(LEMMAS_DIR, exist_ok=True)
+
     tokens_set: Set[str] = set()
     lemma_map: Dict[str, Set[str]] = defaultdict(set)
 
     for path in files:
+        doc_id = os.path.basename(path)
+        base = os.path.splitext(doc_id)[0]
         with open(path, "r", encoding="utf-8") as handle:
             html = handle.read()
         text = extract_text(html)
         tokens = tokenize(text)
-        for token in tokens:
+
+        per_doc_tokens: Set[str] = set(tokens)
+        per_doc_lemmas: Dict[str, Set[str]] = defaultdict(set)
+
+        for token in per_doc_tokens:
             tokens_set.add(token)
             lemma = morph.parse(token)[0].normal_form
             lemma_map[lemma].add(token)
+            per_doc_lemmas[lemma].add(token)
 
-    sorted_tokens = sorted(tokens_set)
-    with open(TOKENS_FILE, "w", encoding="utf-8") as handle:
-        handle.write("\n".join(sorted_tokens))
-        handle.write("\n")
+        write_tokens(os.path.join(TOKENS_DIR, f"{base}.txt"), per_doc_tokens)
+        write_lemmas(os.path.join(LEMMAS_DIR, f"{base}.txt"), per_doc_lemmas)
 
-    with open(LEMMAS_FILE, "w", encoding="utf-8") as handle:
-        for lemma in sorted(lemma_map):
-            tokens = " ".join(sorted(lemma_map[lemma]))
-            handle.write(f"{lemma} {tokens}\n")
+    write_tokens(TOKENS_FILE, tokens_set)
+    write_lemmas(LEMMAS_FILE, lemma_map)
 
-    print(f"Tokens: {len(sorted_tokens)} -> {TOKENS_FILE}")
-    print(f"Lemmas: {len(lemma_map)} -> {LEMMAS_FILE}")
+    print(f"Tokens (global): {len(tokens_set)} -> {TOKENS_FILE}")
+    print(f"Lemmas (global): {len(lemma_map)} -> {LEMMAS_FILE}")
+    print(f"Tokens by doc -> {TOKENS_DIR}/")
+    print(f"Lemmas by doc -> {LEMMAS_DIR}/")
     return 0
 
 
