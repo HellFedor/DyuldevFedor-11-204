@@ -20,6 +20,8 @@
  - Построение инвертированного индекса: `python build_index.py`
  - Булев поиск: `python boolean_search.py \"(Клеопатра AND Цезарь) OR (Антоний AND Цицерон) OR Помпей\"`
  - Расчёт TF‑IDF: `python compute_tfidf.py`
+ - Векторный поиск (CLI): `python vector_search.py "история рима"`
+ - WEB‑демо: `python app.py` (после запуска открыть `http://127.0.0.1:8000`)
 
 ## Выходные файлы
 - `data/` — HTML‑страницы.
@@ -32,3 +34,5 @@
  - `inverted_index.txt` — инвертированный индекс.
  - `tfidf_terms/` — TF‑IDF по терминам.
  - `tfidf_lemmas/` — TF‑IDF по леммам.
+ - `vector_search.py` — CLI‑поиск по векторной модели.
+ - `app.py` — WEB‑интерфейс демо.
