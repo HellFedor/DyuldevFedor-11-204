@@ -160,6 +160,7 @@ def search(
     query: str,
     top_k: int = 10,
     resources: Optional[Tuple[Dict[str, Dict[str, float]], Dict[str, float], Dict[str, float]]] = None,
+    fill_to_top_k: bool = False,
 ) -> List[Tuple[str, float]]:
     if resources is None:
         doc_vectors, doc_norms, idf = load_doc_vectors()
@@ -174,7 +175,18 @@ def search(
             scores.append((doc_id, score))
 
     scores.sort(key=lambda x: x[1], reverse=True)
-    return scores[:top_k]
+    results = scores[:top_k]
+
+    if fill_to_top_k and len(results) < top_k:
+        used = {doc_id for doc_id, _ in results}
+        for doc_id in sorted(doc_vectors.keys()):
+            if doc_id in used:
+                continue
+            results.append((doc_id, 0.0))
+            if len(results) >= top_k:
+                break
+
+    return results
 
 
 def main() -> int:

@@ -75,7 +75,12 @@ def index():
     query = request.args.get("q", "").strip()
     results: List[Dict[str, str | float]] = []
     if query:
-        hits = search(query, top_k=10, resources=(DOC_VECTORS, DOC_NORMS, IDF))
+        hits = search(
+            query,
+            top_k=10,
+            resources=(DOC_VECTORS, DOC_NORMS, IDF),
+            fill_to_top_k=True,
+        )
         for doc_id, score in hits:
             results.append(
                 {
